@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Project 4A · CS180</title>
+<title>Project 4 · CS180</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500&family=Spectral:ital,wght@0,300;1,300&display=swap" rel="stylesheet">
@@ -90,6 +90,11 @@ td:not(:first-child),th:not(:first-child){text-align:right;font-variant-numeric:
 pre{margin:0;padding:18px 20px;background:var(--tint);overflow-x:auto;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:13.5px;line-height:1.6;tab-size:4}
 details.code summary{cursor:pointer;font-size:14px;color:var(--dim);margin:0 0 8px}
 
+/* part divider */
+.part{margin-top:128px;padding-top:28px;border-top:1px solid var(--ink)}
+.part-label{font-size:14px;color:var(--dim);margin:0 0 10px}
+.part h2{font-weight:500;font-size:clamp(28px,4.2vw,36px);letter-spacing:-.03em;line-height:1.1;margin:0 0 16px}
+
 footer{margin-top:120px;padding-top:18px;border-top:1px solid var(--rule);font-size:14px;color:var(--dim)}
 a{color:inherit;text-decoration:none;border-bottom:1px solid var(--rule)}
 a:hover{border-bottom-color:var(--ink)}
@@ -123,8 +128,8 @@ a:focus-visible{outline:1.5px solid var(--ink);outline-offset:3px}
 <div class="wrap">
 
 <header>
-  <p class="course"><a href="https://cal-cs180.github.io/fa26/hw/proj3/partA.html">CS180: Intro to Computer Vision and Computational Photography</a> · Project 4A</p>
-  <h1>Image Warping and Mosaicing</h1>
+  <p class="course"><a href="https://cal-cs180.github.io/fa26/hw/proj3/partA.html">CS180: Intro to Computer Vision and Computational Photography</a> · Project 4A and 4B</p>
+  <h1>Image Warping, Mosaicing, and Autostitching</h1>
   <div class="byline">
     <span>Leisha Devisetti</span>
     <span>Fall 2026</span>
@@ -135,6 +140,10 @@ a:focus-visible{outline:1.5px solid var(--ink);outline-offset:3px}
     <li><a href="#a2"><span>A.2</span>Recovering homographies</a></li>
     <li><a href="#a3"><span>A.3</span>Warping and rectification</a></li>
     <li><a href="#a4"><span>A.4</span>Blending into a mosaic</a></li>
+    <li><a href="#b1"><span>B.1</span>Harris corners and ANMS</a></li>
+    <li><a href="#b2"><span>B.2</span>Feature descriptor extraction</a></li>
+    <li><a href="#b3"><span>B.3</span>Feature matching</a></li>
+    <li><a href="#b4"><span>B.4</span>RANSAC and automatic mosaics</a></li>
   </ul>
 </header>
 
@@ -376,6 +385,111 @@ a:focus-visible{outline:1.5px solid var(--ink);outline-offset:3px}
     <figure><img src="./media/globe_right.JPG" alt="Globe source, right"><figcaption>Source, right</figcaption></figure>
   </div>
   <figure class="wide"><img src="./media/globe_mosaic.jpg" alt="Globe mosaic"><figcaption>Mosaic</figcaption></figure>
+</section>
+
+<!-- ================= PART B ================= -->
+<div class="part" id="partb">
+  <p class="part-label">Part B</p>
+  <h2>Feature matching for autostitching</h2>
+</div>
+
+<!-- ============ B.1 ============ -->
+<section id="b1">
+  <div class="head">
+    <div class="ord">B.1</div>
+    <div>
+      <h2>Harris corners and adaptive non-maximal suppression</h2>
+    </div>
+  </div>
+
+  <h3>Downtown Austin, Texas skyline</h3>
+  <div class="pair tight">
+    <figure><img src="./media/skyline_left_harris_all.jpg" alt="Skyline, all Harris corners" loading="lazy"><figcaption>All Harris corners (12,098)</figcaption></figure>
+    <figure><img src="./media/skyline_left_harris_anms.jpg" alt="Skyline, corners after ANMS" loading="lazy"><figcaption>After ANMS (500)</figcaption></figure>
+  </div>
+
+  <h3>Painting</h3>
+  <div class="pair tight">
+    <figure><img src="./media/painting_left_harris_all.jpg" alt="Painting, all Harris corners" loading="lazy"><figcaption>All Harris corners (12,562)</figcaption></figure>
+    <figure><img src="./media/painting_left_harris_anms.jpg" alt="Painting, corners after ANMS" loading="lazy"><figcaption>After ANMS (500)</figcaption></figure>
+  </div>
+
+  <h3>Shakespeare's Globe, London</h3>
+  <div class="pair tight" style="max-width:600px">
+    <figure><img src="./media/globe_left_harris_all.jpg" alt="Globe, all Harris corners" loading="lazy"><figcaption>All Harris corners (2,200)</figcaption></figure>
+    <figure><img src="./media/globe_left_harris_anms.jpg" alt="Globe, corners after ANMS" loading="lazy"><figcaption>After ANMS (500)</figcaption></figure>
+  </div>
+
+</section>
+
+<!-- ============ B.2 ============ -->
+<section id="b2">
+  <div class="head">
+    <div class="ord">B.2</div>
+    <div>
+      <h2>Feature descriptor extraction</h2>
+    </div>
+  </div>
+
+  <h3>Downtown Austin, Texas skyline</h3>
+  <figure style="max-width:640px"><img src="./media/skyline_left_feature_locations.jpg" alt="Skyline sample feature locations" loading="lazy"></figure>
+  <figure class="wide"><img src="./media/skyline_left_descriptors.jpg" alt="Skyline windows and descriptors" loading="lazy"><figcaption>40x40 windows (top) and 8x8 descriptors (bottom)</figcaption></figure>
+
+  <h3>Painting</h3>
+  <figure style="max-width:640px"><img src="./media/painting_left_feature_locations.jpg" alt="Painting sample feature locations" loading="lazy"></figure>
+  <figure class="wide"><img src="./media/painting_left_descriptors.jpg" alt="Painting windows and descriptors" loading="lazy"><figcaption>40x40 windows (top) and 8x8 descriptors (bottom)</figcaption></figure>
+
+  <h3>Shakespeare's Globe, London</h3>
+  <figure style="max-width:400px"><img src="./media/globe_left_feature_locations.jpg" alt="Globe sample feature locations" loading="lazy"></figure>
+  <figure class="wide"><img src="./media/globe_left_descriptors.jpg" alt="Globe windows and descriptors" loading="lazy"><figcaption>40x40 windows (top) and 8x8 descriptors (bottom)</figcaption></figure>
+</section>
+
+<!-- ============ B.3 ============ -->
+<section id="b3">
+  <div class="head">
+    <div class="ord">B.3</div>
+    <div>
+      <h2>Feature matching</h2>
+    </div>
+  </div>
+
+  <figure><img src="./media/skyline_matches.jpg" alt="Skyline matched features" loading="lazy"><figcaption>Austin skyline, 221 matches</figcaption></figure>
+  <figure class="wide"><img src="./media/painting_matches.jpg" alt="Painting matched features" loading="lazy"><figcaption>Painting, 200 matches</figcaption></figure>
+  <figure class="wide" style="max-width:520px"><img src="./media/globe_matches.jpg" alt="Globe matched features" loading="lazy"><figcaption>Shakespeare's Globe, 139 matches</figcaption></figure>
+</section>
+
+<!-- ============ B.4 ============ -->
+<section id="b4">
+  <div class="head">
+    <div class="ord">B.4</div>
+    <div>
+      <h2>RANSAC for robust homography</h2>
+    </div>
+  </div>
+
+
+  <h3>Manual (Part A) vs. automatic (Part B): Downtown Austin, Texas skyline</h3>
+  <div class="pair">
+    <figure><img src="./media/skyline_mosaic.jpg" alt="Skyline mosaic, manual correspondences" loading="lazy"><figcaption>Manual, 8 clicked points</figcaption></figure>
+    <figure><img src="./media/skyline_auto_mosaic.jpg" alt="Skyline mosaic, automatic" loading="lazy"><figcaption>Automatic</figcaption></figure>
+  </div>
+
+  <h3>Manual vs. automatic: Painting</h3>
+  <p class="brief" style="margin-bottom:24px">The painting wasn't one of my Part A mosaics, so I clicked 8 correspondences for it with the same Part A code to make the manual version. The lake didn't work all that well because there was a lot of open space, but this painting with many corners in the image worked a lot better.</p>
+  <figure style="max-width:640px"><img src="./media/painting_features.jpg" alt="Painting, manual correspondences" loading="lazy"><figcaption>Painting, 8 clicked pairs</figcaption></figure>
+  <div class="pair" style="margin-top:40px">
+    <figure><img src="./media/painting_mosaic.jpg" alt="Painting mosaic, manual correspondences" loading="lazy"><figcaption>Manual, 8 clicked points</figcaption></figure>
+    <figure><img src="./media/painting_auto_mosaic.jpg" alt="Painting mosaic, automatic" loading="lazy"><figcaption>Automatic</figcaption></figure>
+    <p class="brief" style="margin-bottom:24px">The manual version is more prone to looking a bit off because it is heavily dependent on user input (subject to human error). Automatic stitching does better by effectively choosing the matching features.</p>
+  </div>
+
+  <h3>Manual (Part A) vs. automatic (Part B): Shakespeare's Globe, London</h3>
+  <div class="pair">
+    <figure><img src="./media/globe_mosaic.jpg" alt="Globe mosaic, manual correspondences" loading="lazy"><figcaption>Manual, 8 clicked points</figcaption></figure>
+    <figure><img src="./media/globe_auto_mosaic.jpg" alt="Globe mosaic, automatic" loading="lazy"><figcaption>Automatic</figcaption></figure>
+      <p class="brief" style="margin-bottom:24px">Here, the manual and automatic versions are quite similar!</p>
+
+  </div>
 </section>
 
 <footer>
